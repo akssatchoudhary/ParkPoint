@@ -1,0 +1,656 @@
+/* ============================================================
+   ParkPoint – style.css
+   Mobile-first, high-contrast theme for outdoor visibility
+   ============================================================ */
+
+/* ---------- Design Tokens ---------- */
+:root {
+  --navy:         #0a1628;
+  --navy-light:   #132240;
+  --navy-mid:     #1e293b;
+  --orange:       #FF6B2C;
+  --orange-hover: #ff8a57;
+  --green:        #22c55e;
+  --yellow:       #facc15;
+  --red:          #ef4444;
+  --white:        #ffffff;
+  --white-70:     rgba(255, 255, 255, 0.72);
+  --white-50:     rgba(255, 255, 255, 0.52);
+  --radius:       14px;
+  --radius-sm:    10px;
+  --shadow:       0 4px 24px rgba(0, 0, 0, 0.35);
+  --transition:   0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --font:         'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--navy);
+  color: var(--white);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- SPA Screen System ---------- */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+  z-index: 1;
+}
+
+.screen.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.screen-inner {
+  width: 100%;
+  max-width: 440px;
+  padding: 2rem 1.5rem 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  animation: slideUp 0.45s ease both;
+}
+
+.screen-inner--find {
+  gap: 1rem;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Back Button ---------- */
+.back-btn {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--white-70);
+  font: 600 1rem var(--font);
+  cursor: pointer;
+  padding: 0.5rem 0.25rem;
+  min-height: 48px;
+  min-width: 48px;
+  transition: color var(--transition);
+}
+.back-btn:hover,
+.back-btn:focus-visible {
+  color: var(--orange);
+}
+
+/* ---------- Typography ---------- */
+.screen-heading {
+  font-size: 1.75rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* ---------- Screen 1: Landing ---------- */
+.logo-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.25rem;
+}
+
+.logo-icon svg {
+  width: 72px;
+  height: 72px;
+  filter: drop-shadow(0 0 18px rgba(255, 107, 44, 0.45));
+  animation: pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
+.app-title {
+  font-size: 2.75rem;
+  font-weight: 900;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, var(--orange), #ff9a5c);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.app-tagline {
+  font-size: 1.05rem;
+  color: var(--white-50);
+  font-weight: 400;
+}
+
+/* Active Spot Pill */
+.active-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+/* Map preview on landing */
+.map-preview-container {
+  width: 100%;
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 2px solid var(--navy-mid);
+}
+
+.map-preview-label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0.5rem 0.75rem;
+  background: linear-gradient(transparent, rgba(10, 22, 40, 0.9));
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--white);
+  z-index: 500;
+  pointer-events: none;
+}
+
+.btn-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: 100%;
+}
+
+/* ============ Map Containers (shared) ============ */
+.map-box {
+  width: 100%;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 2px solid var(--navy-mid);
+  background: var(--navy-light);
+  z-index: 1;
+}
+
+.map-preview { height: 165px; }
+.map-lots    { height: 220px; }
+.map-zone    { height: 200px; }
+.map-track   { height: 240px; }
+
+/* Dark-tinted Leaflet tiles */
+.leaflet-tile-pane {
+  filter: saturate(0.85) brightness(0.92);
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--navy-light) !important;
+  color: var(--white) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow) !important;
+  font-family: var(--font) !important;
+}
+.leaflet-popup-content {
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  margin: 10px 14px !important;
+}
+.leaflet-popup-tip {
+  background: var(--navy-light) !important;
+}
+
+/* ---------- Buttons (shared) ---------- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 1rem 1.5rem;
+  border: none;
+  border-radius: var(--radius);
+  font: 700 1.05rem var(--font);
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition), opacity var(--transition);
+  user-select: none;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-icon {
+  font-size: 1.25rem;
+}
+
+.btn-primary {
+  background: var(--orange);
+  color: var(--white);
+  box-shadow: 0 4px 20px rgba(255, 107, 44, 0.35);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--orange-hover);
+}
+
+.btn-secondary {
+  background: var(--navy-light);
+  color: var(--white);
+  border: 2px solid var(--white-50);
+}
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+.btn-accent {
+  background: var(--green);
+  color: var(--navy);
+  box-shadow: 0 4px 20px rgba(34, 197, 94, 0.35);
+}
+.btn-accent:hover:not(:disabled) {
+  background: #3ddc71;
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--red);
+  border: 2px solid var(--red);
+  margin-top: 1rem;
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--red);
+  color: var(--white);
+}
+
+.btn-yes, .btn-no {
+  flex: 1;
+  min-height: 56px;
+  border: none;
+  border-radius: var(--radius);
+  font: 700 1.05rem var(--font);
+  cursor: pointer;
+  transition: transform var(--transition), background var(--transition);
+}
+.btn-yes:active, .btn-no:active {
+  transform: scale(0.96);
+}
+
+.btn-yes {
+  background: var(--green);
+  color: var(--navy);
+}
+.btn-yes:hover {
+  background: #3ddc71;
+}
+
+.btn-no {
+  background: var(--navy-mid);
+  color: var(--white);
+  border: 2px solid var(--white-50);
+}
+.btn-no:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* ---------- Screen 2: Lot Cards ---------- */
+.lot-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.lot-card {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  background: var(--navy-light);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  padding: 1.1rem 1.35rem;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+  min-height: 72px;
+  font-family: var(--font);
+}
+.lot-card:hover,
+.lot-card:focus-visible {
+  border-color: var(--orange);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.lot-card:active {
+  transform: scale(0.97);
+}
+
+.lot-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--orange);
+  color: var(--white);
+  font-size: 1.4rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.lot-label {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--white);
+}
+
+/* ---------- Screen 3: Save Zone ---------- */
+.form-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.form-label {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--white-70);
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--navy-mid);
+  background: var(--navy-light);
+  color: var(--white);
+  font: 600 1rem var(--font);
+  outline: none;
+  transition: border-color var(--transition);
+  min-height: 48px;
+  appearance: none;
+}
+
+.form-control:focus {
+  border-color: var(--orange);
+}
+
+select.form-control {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.5rem;
+}
+
+.form-hint {
+  font-size: 0.85rem;
+  color: var(--white-50);
+  margin-top: 0.25rem;
+}
+
+.btn-pin {
+  margin-top: 0.5rem;
+}
+
+/* Success overlay */
+.success-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  background: rgba(10, 22, 40, 0.94);
+  backdrop-filter: blur(6px);
+  z-index: 50;
+  animation: fadeIn 0.35s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.checkmark-circle {
+  width: 100px;
+  height: 100px;
+}
+
+.checkmark-svg .checkmark-bg {
+  stroke-dasharray: 150;
+  stroke-dashoffset: 150;
+  animation: drawCircle 0.5s 0.15s ease forwards;
+}
+
+.checkmark-svg .checkmark-path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: drawCheck 0.35s 0.55s ease forwards;
+}
+
+@keyframes drawCircle { to { stroke-dashoffset: 0; } }
+@keyframes drawCheck  { to { stroke-dashoffset: 0; } }
+
+.success-text {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--green);
+}
+
+/* ---------- Screen 4: Find Vehicle ---------- */
+.saved-lot-info {
+  font-size: 0.95rem;
+  color: var(--white-50);
+  text-align: center;
+}
+
+.distance-ring-wrapper {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  margin: 0.25rem 0;
+}
+
+.distance-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-progress {
+  transition: stroke-dashoffset 0.6s ease, stroke 0.6s ease;
+}
+
+.distance-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+}
+
+.distance-value {
+  font-size: 1.85rem;
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+.bearing-badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--white-70);
+  background: var(--navy-mid);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+}
+
+.distance-label {
+  font-size: 0.9rem;
+  color: var(--white-50);
+  text-align: center;
+}
+
+.coords-debug {
+  margin-top: 0.25rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--navy-light);
+  font-size: 0.72rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--white-50);
+  width: 100%;
+  text-align: center;
+  word-break: break-all;
+  line-height: 1.6;
+}
+
+/* ---------- Screen 5: Feedback ---------- */
+.feedback-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.party-icon {
+  font-size: 3.5rem;
+  animation: bounce 1s ease infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+.feedback-question {
+  font-size: 1.1rem;
+  color: var(--white-70);
+}
+
+.feedback-btns {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+}
+
+.feedback-thanks {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--navy-light);
+  border: 2px solid var(--orange);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  box-shadow: var(--shadow);
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  max-width: 90vw;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast-icon {
+  font-size: 1.25rem;
+}
+
+/* ---------- Desktop Enhancement ---------- */
+@media (min-width: 540px) {
+  .screen-inner { padding: 3rem 2rem 4rem; max-width: 540px; }
+  .app-title    { font-size: 3.25rem; }
+  .lot-cards    { grid-template-columns: repeat(3, 1fr); }
+  .lot-card     { flex-direction: column; text-align: center; padding: 1.25rem 0.75rem; }
+  .map-track    { height: 300px; }
+  .map-lots     { height: 260px; }
+}
+
+@media (min-width: 768px) {
+  .distance-ring-wrapper { width: 195px; height: 195px; }
+  .distance-value        { font-size: 2.25rem; }
+  .map-track             { height: 340px; }
+}
+
+/* ---------- Focus Visible & Reduced Motion ---------- */
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

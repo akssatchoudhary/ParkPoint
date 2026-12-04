@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0a1628" />
+  <meta name="description" content="ParkPoint — Smart campus vehicle locator with real-time GPS tracking, interactive lot mapping, and Haversine distance guidance." />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:title" content="ParkPoint — Never Lose Your Ride Again" />
+  <meta property="og:description" content="Pin your parking spot on campus and navigate back to your vehicle with live GPS distance and bearing tracking." />
+  <meta property="og:type" content="website" />
+
+  <title>ParkPoint — Campus Vehicle Locator</title>
+
+  <!-- PWA Manifest & Inline SVG Favicon -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230a1628' stroke='%23FF6B2C' stroke-width='4'/%3E%3Cpath d='M32 10 C32 10 12 28 12 38 C12 49 21 54 32 54 C43 54 52 49 52 38 C52 28 32 10 32 10Z' fill='%23FF6B2C'/%3E%3Ccircle cx='32' cy='38' r='6' fill='%230a1628'/%3E%3C/svg%3E" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== Screen 1: Landing ===== -->
+  <main id="app">
+    <section id="screen-landing" class="screen active" aria-labelledby="app-title">
+      <div class="screen-inner">
+        <header class="logo-block">
+          <div class="logo-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="32" cy="32" r="30" stroke="#FF6B2C" stroke-width="4"/>
+              <path d="M32 10 C32 10 12 28 12 38 C12 49 21 54 32 54 C43 54 52 49 52 38 C52 28 32 10 32 10Z" fill="#FF6B2C" opacity="0.9"/>
+              <circle cx="32" cy="38" r="6" fill="#0a1628"/>
+            </svg>
+          </div>
+          <h1 id="app-title" class="app-title">ParkPoint</h1>
+          <p class="app-tagline">Never lose your ride again.</p>
+        </header>
+
+        <!-- Active session pill (shown dynamically if a spot is saved) -->
+        <div id="active-spot-banner" class="active-banner hidden" role="status">
+          <span class="pulse-dot"></span>
+          <span id="active-spot-text">Active spot saved</span>
+        </div>
+
+        <!-- Mini campus map preview -->
+        <div class="map-preview-container">
+          <div id="map-preview" class="map-box map-preview" role="region" aria-label="Campus parking overview map"></div>
+          <div class="map-preview-label">📍 LPU Campus Overview</div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="btn-save-location">
+            <span class="btn-icon" aria-hidden="true">📍</span>
+            Save Parking Location
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-find-vehicle">
+            <span class="btn-icon" aria-hidden="true">🔎</span>
+            Find My Vehicle
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Screen 2: Select Area ===== -->
+    <section id="screen-select-area" class="screen" aria-labelledby="heading-select-area">
+      <div class="screen-inner">
+        <button type="button" class="back-btn" data-target="screen-landing" aria-label="Back to home screen">← Back</button>
+        <h2 id="heading-select-area" class="screen-heading">Which lot are you in?</h2>
+
+        <!-- Campus map with clickable lot markers -->
+        <div id="map-lots" class="map-box map-lots" role="region" aria-label="Interactive parking lots map"></div>
+
+        <div class="lot-cards">
+          <button type="button" class="lot-card" data-lot="Lot A">
+            <span class="lot-letter" aria-hidden="true">A</span>
+            <span class="lot-label">Lot A — Main Gate</span>
+          </button>
+          <button type="button" class="lot-card" data-lot="Lot B">
+            <span class="lot-letter" aria-hidden="true">B</span>
+            <span class="lot-label">Lot B — Block 34</span>
+          </button>
+          <button type="button" class="lot-card" data-lot="Lot C">
+            <span class="lot-letter" aria-hidden="true">C</span>
+            <span class="lot-label">Lot C — Uni Mall</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Screen 3: Save Zone ===== -->
+    <section id="screen-save-zone" class="screen" aria-labelledby="selected-lot-title">
+      <div class="screen-inner">
+        <button type="button" class="back-btn" data-target="screen-select-area" aria-label="Back to lot selection">← Back</button>
+        <h2 class="screen-heading" id="selected-lot-title">Lot A</h2>
+
+        <!-- Map showing selected lot area -->
+        <div id="map-zone" class="map-box map-zone" role="region" aria-label="Selected lot zoom map"></div>
+
+        <div class="form-group">
+          <label for="zone-input" class="form-label">Zone / Row Number</label>
+          <select id="zone-input" class="form-control">
+            <option value="" disabled selected>Select zone…</option>
+            <option value="Zone 1">Zone 1</option>
+            <option value="Zone 2">Zone 2</option>
+            <option value="Zone 3">Zone 3</option>
+            <option value="Zone 4">Zone 4</option>
+            <option value="Row A">Row A</option>
+            <option value="Row B">Row B</option>
+            <option value="Row C">Row C</option>
+            <option value="Row D">Row D</option>
+          </select>
+          <label for="zone-custom" class="form-hint">Or type a custom landmark:</label>
+          <input type="text" id="zone-custom" class="form-control" maxlength="40" placeholder="e.g. Near Gate 2, Pole #14" />
+        </div>
+
+        <button type="button" class="btn btn-primary btn-pin" id="btn-pin-location">
+          <span class="btn-icon" aria-hidden="true">📌</span>
+          Pin My Location
+        </button>
+
+        <!-- Success overlay -->
+        <div class="success-overlay hidden" id="save-success" role="status" aria-live="polite">
+          <div class="checkmark-circle" aria-hidden="true">
+            <svg viewBox="0 0 52 52" class="checkmark-svg">
+              <circle cx="26" cy="26" r="24" fill="none" stroke="#22c55e" stroke-width="3" class="checkmark-bg"/>
+              <path fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M14 27 l7 7 l16-16" class="checkmark-path"/>
+            </svg>
+          </div>
+          <p class="success-text">Location Saved!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Screen 4: Find Vehicle (Live Tracking) ===== -->
+    <section id="screen-find" class="screen" aria-labelledby="heading-zone-name">
+      <div class="screen-inner screen-inner--find">
+        <button type="button" class="back-btn" data-target="screen-landing" aria-label="Back to home screen">← Back</button>
+        <h2 class="screen-heading" id="heading-zone-name">Heading to —</h2>
+        <p class="saved-lot-info" id="saved-lot-info"></p>
+
+        <!-- LIVE tracking map -->
+        <div id="map-track" class="map-box map-track" role="region" aria-label="Live vehicle navigation map"></div>
+
+        <!-- Distance ring -->
+        <div class="distance-ring-wrapper" aria-live="polite">
+          <svg class="distance-ring" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="90" stroke="#1e293b" stroke-width="12" fill="none"/>
+            <circle cx="100" cy="100" r="90" stroke="#ef4444" stroke-width="12" fill="none"
+                    stroke-dasharray="565.48" stroke-dashoffset="0" stroke-linecap="round"
+                    class="ring-progress" id="ring-progress"/>
+          </svg>
+          <div class="distance-center">
+            <div class="distance-value" id="distance-value">-- m</div>
+            <div class="bearing-badge" id="bearing-value">Locating…</div>
+          </div>
+        </div>
+
+        <div class="distance-label">Distance &amp; bearing to your vehicle</div>
+
+        <div class="coords-debug" id="coords-debug">
+          <span id="live-coords">Live: Acquiring GPS…</span><br/>
+          <span id="saved-coords">Saved: —</span>
+        </div>
+
+        <button type="button" class="btn btn-accent" id="btn-found">🎉 I Found My Vehicle</button>
+      </div>
+    </section>
+
+    <!-- ===== Screen 5: Confirm & Feedback ===== -->
+    <section id="screen-feedback" class="screen" aria-labelledby="heading-feedback">
+      <div class="screen-inner">
+        <div class="feedback-block">
+          <div class="party-icon" aria-hidden="true">🎊</div>
+          <h2 id="heading-feedback" class="screen-heading">Glad you found it!</h2>
+          <p class="feedback-question">Were the directions clear?</p>
+          <div class="feedback-btns">
+            <button type="button" class="btn btn-yes" id="btn-yes">👍 Yes</button>
+            <button type="button" class="btn btn-no" id="btn-no">👎 No</button>
+          </div>
+          <p class="feedback-thanks hidden" id="feedback-thanks" role="status">Thanks for your feedback!</p>
+        </div>
+        <button type="button" class="btn btn-danger" id="btn-clear">Clear Data &amp; Start Over</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Toast / Alert ===== -->
+  <div class="toast hidden" id="toast" role="alert" aria-live="assertive">
+    <span class="toast-icon" aria-hidden="true">⚠️</span>
+    <span class="toast-msg" id="toast-msg">Alert</span>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="script.js"></script>
+</body>
+</html>
